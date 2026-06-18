@@ -1,0 +1,2515 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feast Chef Recruiting Platform Prototype</title>
+  <style>
+    :root {
+      --bg: #f6f8f9;
+      --surface: #ffffff;
+      --surface-2: #eef3f4;
+      --text: #182225;
+      --muted: #66747a;
+      --line: #d8e1e4;
+      --line-strong: #b8c7cc;
+      --teal: #0f766e;
+      --teal-soft: #dcefed;
+      --green: #2f7d59;
+      --green-soft: #e0f1e7;
+      --amber: #9d6b15;
+      --amber-soft: #f5ead1;
+      --red: #b84b4b;
+      --red-soft: #f5dddd;
+      --coral: #c45d47;
+      --coral-soft: #f6e4df;
+      --blue: #386a8c;
+      --blue-soft: #e2edf3;
+      --shadow: 0 16px 40px rgba(24, 34, 37, 0.08);
+      --radius: 8px;
+      --rail: 76px;
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: #172225;
+      color: #f9fbfb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 10px;
+      gap: 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 4;
+    }
+
+    .brand {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: #f9fbfb;
+      color: #172225;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .nav-button {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      color: #d4dddf;
+      background: transparent;
+      position: relative;
+    }
+
+    .nav-button:hover,
+    .nav-button.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-button svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 1.9;
+    }
+
+    .nav-button::after {
+      content: attr(aria-label);
+      position: absolute;
+      left: 58px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #172225;
+      color: #ffffff;
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: var(--shadow);
+      transition: opacity 140ms ease;
+    }
+
+    .nav-button:hover::after,
+    .nav-button:focus-visible::after {
+      opacity: 1;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: rgba(246, 248, 249, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .titleblock {
+      min-width: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+
+    .subhead {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-weight: 650;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 2;
+      flex: 0 0 auto;
+    }
+
+    .btn:hover {
+      border-color: var(--teal);
+    }
+
+    .btn.primary {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .btn.coral {
+      border-color: var(--coral);
+      color: #ffffff;
+      background: var(--coral);
+    }
+
+    .btn.icon-only {
+      width: 38px;
+      padding: 0;
+    }
+
+    .content {
+      padding: 22px 24px 32px;
+      min-width: 0;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .guide-strip {
+      display: grid;
+      grid-template-columns: minmax(210px, 0.82fr) minmax(0, 1.18fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .start-card {
+      background: #172225;
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      min-height: 142px;
+    }
+
+    .start-card p {
+      color: #d7e1e3;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .start-card .btn {
+      width: max-content;
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .steps-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .use-step {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 118px;
+      display: grid;
+      gap: 7px;
+      align-content: start;
+      background: #fbfcfc;
+    }
+
+    .use-step strong {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .use-step p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--teal-soft);
+      color: #075d56;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 28px;
+      line-height: 1.05;
+      margin: 8px 0 4px;
+    }
+
+    .meter {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .meter i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--teal);
+      border-radius: inherit;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.72fr) minmax(540px, 1.35fr) minmax(390px, 0.98fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      min-width: 0;
+      box-shadow: 0 1px 0 rgba(24, 34, 37, 0.02);
+    }
+
+    .panel-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 780;
+    }
+
+    .panel-kicker {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    .queue {
+      display: grid;
+      gap: 10px;
+    }
+
+    .queue-item,
+    .candidate-card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .queue-item {
+      width: 100%;
+      display: grid;
+      gap: 8px;
+    }
+
+    .queue-item:hover,
+    .candidate-card:hover,
+    .candidate-card.selected {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--teal-soft);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .name {
+      font-weight: 780;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: 12px;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .tag.teal { background: var(--teal-soft); color: #075d56; }
+    .tag.green { background: var(--green-soft); color: #205d42; }
+    .tag.amber { background: var(--amber-soft); color: #704908; }
+    .tag.red { background: var(--red-soft); color: #8b3131; }
+    .tag.blue { background: var(--blue-soft); color: #244f6d; }
+    .tag.coral { background: var(--coral-soft); color: #963b2c; }
+
+    .board-wrap {
+      overflow-x: auto;
+      padding: 14px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(220px, 1fr));
+      gap: 12px;
+      min-width: 1860px;
+    }
+
+    .stage-column {
+      background: #f9fbfb;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-head {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 54px;
+    }
+
+    .stage-title {
+      font-size: 12px;
+      line-height: 1.25;
+      font-weight: 820;
+      text-transform: uppercase;
+      color: #3b494e;
+    }
+
+    .count-pill {
+      min-width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .card-stack {
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .candidate-card {
+      display: grid;
+      gap: 10px;
+      cursor: pointer;
+      min-height: 148px;
+    }
+
+    .next-line {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .card-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .card-title {
+      min-width: 0;
+      display: grid;
+      gap: 3px;
+    }
+
+    .status-badge {
+      max-width: 86px;
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 11px;
+      line-height: 1.15;
+      font-weight: 820;
+      white-space: normal;
+    }
+
+    .status-badge.teal { background: var(--teal-soft); color: #075d56; }
+    .status-badge.green { background: var(--green-soft); color: #205d42; }
+    .status-badge.amber { background: var(--amber-soft); color: #704908; }
+    .status-badge.red { background: var(--red-soft); color: #8b3131; }
+    .status-badge.blue { background: var(--blue-soft); color: #244f6d; }
+    .status-badge.coral { background: var(--coral-soft); color: #963b2c; }
+
+    .card-action {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      background: #fbfcfc;
+      font-size: 12px;
+      line-height: 1.35;
+      min-height: 52px;
+    }
+
+    .card-action span {
+      display: block;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 10px;
+      font-weight: 850;
+      margin-bottom: 3px;
+    }
+
+    .card-meta {
+      display: grid;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-line {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 6px;
+      align-items: start;
+      line-height: 1.25;
+    }
+
+    .meta-line span {
+      color: #7c898e;
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 850;
+    }
+
+    .meta-line strong {
+      color: #2f3d42;
+      font-size: 12px;
+      font-weight: 720;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .profile-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-weight: 820;
+      background: var(--teal);
+      flex: 0 0 auto;
+    }
+
+    .profile-main {
+      display: flex;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .action-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .edit-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .edit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .edit-grid.full {
+      grid-template-columns: 1fr;
+    }
+
+    .score-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .edit-hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      background: #fbfcfc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px;
+    }
+
+    .mini-section {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .mini-title {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 820;
+      margin-bottom: 8px;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 8px;
+    }
+
+    .check-row {
+      min-height: 34px;
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 8px;
+    }
+
+    .box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      background: var(--surface);
+    }
+
+    .box.done {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .box svg {
+      width: 13px;
+      height: 13px;
+      stroke-width: 3;
+    }
+
+    .score-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: minmax(108px, 1fr) 84px;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .score-bar {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .score-bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: var(--teal);
+    }
+
+    .timeline {
+      display: grid;
+      gap: 9px;
+      max-height: 240px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      margin-top: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 4px var(--teal-soft);
+      justify-self: center;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 38px;
+      padding: 0 10px;
+      outline: 0;
+    }
+
+    .textarea {
+      min-height: 110px;
+      padding: 10px;
+      line-height: 1.42;
+      resize: vertical;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--teal-soft);
+    }
+
+    .search {
+      max-width: 320px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f6;
+      color: #3f4e53;
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 850;
+      z-index: 1;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tr:hover td {
+      background: #fbfcfc;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.82fr) minmax(420px, 1.18fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .template-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .template-btn {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .template-btn:hover,
+    .template-btn.active {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--teal-soft);
+    }
+
+    .composer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 0.5fr);
+      gap: 12px;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 9px;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .copilot-answer {
+      min-height: 154px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfcfc;
+      color: #334046;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(190px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .flow-step {
+      min-height: 220px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .flow-num {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--teal);
+      color: #ffffff;
+      font-weight: 850;
+      font-size: 13px;
+    }
+
+    .rule-list {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    .rule-list div {
+      border-left: 3px solid var(--line-strong);
+      padding-left: 9px;
+    }
+
+    .lead-form {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr)) auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .help-note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfc;
+      margin-bottom: 12px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 12px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      background: #fbfcfc;
+    }
+
+    .status-toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #172225;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      z-index: 10;
+      max-width: min(360px, calc(100vw - 44px));
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .workspace,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-panel {
+        position: static;
+      }
+
+      .metric-grid {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+      }
+
+      .lead-form {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      :root {
+        --rail: 0px;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .rail {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        height: 64px;
+        flex-direction: row;
+        justify-content: center;
+        padding: 8px;
+      }
+
+      .brand {
+        display: none;
+      }
+
+      .nav-button::after {
+        display: none;
+      }
+
+      .main {
+        padding-bottom: 64px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px;
+      }
+
+      .content {
+        padding: 14px;
+      }
+
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .guide-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .start-card {
+        min-height: auto;
+      }
+
+      .steps-card {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .use-step {
+        min-height: 82px;
+      }
+
+      .use-step p {
+        display: none;
+      }
+
+      .composer-grid,
+      .lead-form,
+      .action-strip,
+      .edit-grid,
+      .score-edit-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail" aria-label="Platform navigation">
+      <div class="brand">F</div>
+      <button class="nav-button active" data-view="command" aria-label="Command center">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 13h6V4H4v9Z"/><path d="M14 20h6v-9h-6v9Z"/><path d="M4 20h6v-3H4v3Z"/><path d="M14 7h6V4h-6v3Z"/></svg>
+      </button>
+      <button class="nav-button" data-view="pipeline" aria-label="Pipeline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 5h18"/><path d="M6 12h12"/><path d="M10 19h4"/></svg>
+      </button>
+      <button class="nav-button" data-view="messages" aria-label="Messages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"/></svg>
+      </button>
+      <button class="nav-button" data-view="automation" aria-label="Workflow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h5v5H4z"/><path d="M15 13h5v5h-5z"/><path d="M9 8.5h4a4 4 0 0 1 4 4v.5"/><path d="M11 6 9 8.5 11 11"/></svg>
+      </button>
+      <button class="nav-button" data-view="scorecard" aria-label="Scorecard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="titleblock">
+          <h1>Feast Buffalo Chef Recruiting</h1>
+          <p class="subhead">Internal prototype with sample chef data. Chef-facing flow stays SMS, phone, Meet, and the existing Feast app.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn" id="resetDemo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>
+            Reset demo
+          </button>
+          <button class="btn primary" id="exportCsv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="command">
+          <div class="guide-strip">
+            <div class="start-card">
+              <div>
+                <h2 style="font-size:18px;">Start with Today Queue</h2>
+                <p>The queue is the action list. Pick a chef, then call, send a reminder, edit their details, or move them forward from the right panel.</p>
+              </div>
+              <button class="btn" id="jumpToNext">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                Show next chef
+              </button>
+            </div>
+            <div class="steps-card" aria-label="How to use this prototype">
+              <div class="use-step">
+                <div class="step-num">1</div>
+                <strong>Add or import a lead</strong>
+                <p>Use Pipeline to enter name, phone, source, and owner.</p>
+              </div>
+              <div class="use-step">
+                <div class="step-num">2</div>
+                <strong>Work from the queue</strong>
+                <p>Queue shows who needs outreach, a call, or a fallback.</p>
+              </div>
+              <div class="use-step">
+                <div class="step-num">3</div>
+                <strong>Edit the profile</strong>
+                <p>The right panel is the source of truth for stage, call mode, notes, and scores.</p>
+              </div>
+              <div class="use-step">
+                <div class="step-num">4</div>
+                <strong>Move them forward</strong>
+                <p>Advance only after the next action is actually done.</p>
+              </div>
+            </div>
+          </div>
+          <div class="metric-grid" id="metricGrid"></div>
+
+          <div class="workspace">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Today Queue</div>
+                  <div class="panel-kicker">Calls, reminders, and stalled handoffs</div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="queue" id="todayQueue"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Recruiting Board</div>
+                  <div class="panel-kicker">Status view only. Use Today Queue for what to do next.</div>
+                </div>
+                <button class="btn icon-only" id="quickAddFocus" aria-label="Add chef" title="Add chef">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </button>
+              </div>
+              <div class="board-wrap">
+                <div class="board" id="board"></div>
+              </div>
+            </section>
+
+            <section class="panel detail-panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Chef Detail</div>
+                  <div class="panel-kicker">Editable profile, next action, and vetting signal</div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="detail-grid" id="chefDetail"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="pipeline">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Pipeline Tracker</div>
+                <div class="panel-kicker">A structured version of the spreadsheet, with owned next actions</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="help-note">Use this tab for bulk entry and filtering. Click any row to open that chef in the editable detail panel.</div>
+              <div class="toolbar">
+                <input class="input search" id="searchInput" placeholder="Search chefs, phone, source, notes">
+                <select class="select" id="stageFilter" style="max-width: 220px"></select>
+                <select class="select" id="ownerFilter" style="max-width: 180px"></select>
+              </div>
+              <form class="lead-form" id="leadForm">
+                <label>Chef name
+                  <input class="input" id="leadName" required placeholder="Example: Jordan Lee">
+                </label>
+                <label>Phone
+                  <input class="input" id="leadPhone" required placeholder="(716) 555-0100">
+                </label>
+                <label>Source
+                  <select class="select" id="leadSource">
+                    <option>Facebook</option>
+                    <option>Referral</option>
+                    <option>Culinary school</option>
+                    <option>Community org</option>
+                    <option>Gig platform</option>
+                  </select>
+                </label>
+                <label>Owner
+                  <select class="select" id="leadOwner">
+                    <option>Vani</option>
+                    <option>Jeff</option>
+                    <option>CJ</option>
+                    <option>Ryan</option>
+                  </select>
+                </label>
+                <button class="btn primary" type="submit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                  Add lead
+                </button>
+              </form>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Chef</th>
+                    <th>Stage</th>
+                    <th>Source</th>
+                    <th>Owner</th>
+                    <th>Contact</th>
+                    <th>Tech</th>
+                    <th>Score</th>
+                    <th>Recommendation</th>
+                    <th>Next action</th>
+                    <th>Last touch</th>
+                  </tr>
+                </thead>
+                <tbody id="pipelineBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="messages">
+          <div class="two-col">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Message Templates</div>
+                  <div class="panel-kicker">SMS-first, with phone fallback for low-tech chefs</div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="toolbar">
+                  <select class="select" id="messageChefSelect"></select>
+                </div>
+                <div class="template-list" id="templateList"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Composer + AI Draft Help</div>
+                  <div class="panel-kicker">Drafts are internal suggestions, not sent automatically</div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="composer-grid">
+                  <div class="field-grid">
+                    <label>Message
+                      <textarea class="textarea" id="composer"></textarea>
+                    </label>
+                    <div class="toolbar">
+                      <button class="btn primary" id="copyMessage">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        Copy message
+                      </button>
+                      <button class="btn" id="logMessage">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>
+                        Log touch
+                      </button>
+                    </div>
+                  </div>
+                  <div class="field-grid">
+                    <label>Chef question
+                      <textarea class="textarea" id="chefQuestion" placeholder="Example: Do I need a culinary degree? What if Google Meet doesn't work?"></textarea>
+                    </label>
+                    <button class="btn coral" id="askCopilot">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M9 13h.01"/><path d="M15 13h.01"/><path d="M10 17h4"/></svg>
+                      Draft answer
+                    </button>
+                    <div class="copilot-answer" id="copilotAnswer">Ask a chef question and the assistant will draft a plain-English reply using the Buffalo call-note rules.</div>
+                    <button class="btn" id="useCopilot">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6 9 17l-5-5"/></svg>
+                      Use draft
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="automation">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Recruiting Workflow</div>
+                <div class="panel-kicker">The staff system can be technical; the chef experience does not have to be</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="flow-grid" id="flowGrid"></div>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="scorecard">
+          <div class="two-col">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Vetting Rubric</div>
+                  <div class="panel-kicker">Hard gates separate logistics risk from chef quality</div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="rule-list">
+                  <div><strong>Cooking experience:</strong> 0 none, 1 home cook, 2 paid cooking, 3 professional or extensive.</div>
+                  <div><strong>Health/diet comfort:</strong> 0 none, 1 willing to learn, 2 some restrictions, 3 strong dietary experience.</div>
+                  <div><strong>Own style/signature dish:</strong> looks for judgment, taste, and cultural relevance.</div>
+                  <div><strong>Transportation:</strong> hard gate. No reliable way to get to Buffalo homes should not advance.</div>
+                  <div><strong>Flexibility:</strong> hard gate. The pilot needs flexible/on-call capacity more than guaranteed fixed hours.</div>
+                  <div><strong>Taste test:</strong> final gate after profile review.</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Selected Chef Score</div>
+                  <div class="panel-kicker" id="scorecardKicker"></div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="detail-grid" id="scorecardDetail"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="status-toast" id="toast"></div>
+
+  <script>
+    const stageOrder = ["sourced", "outreach", "scheduled", "screened", "onboarding", "profile", "taste", "approved"];
+    const stages = [
+      { id: "sourced", label: "1. New lead", short: "Sourced", color: "blue" },
+      { id: "outreach", label: "2. SMS outreach", short: "Outreach", color: "teal" },
+      { id: "scheduled", label: "3. Call scheduled", short: "Scheduled", color: "amber" },
+      { id: "screened", label: "4. Meet / phone screen", short: "Screened", color: "coral" },
+      { id: "onboarding", label: "5. App onboarding", short: "Onboarding", color: "teal" },
+      { id: "profile", label: "6. Profile review", short: "Profile", color: "blue" },
+      { id: "taste", label: "7. Taste test", short: "Taste test", color: "amber" },
+      { id: "approved", label: "8. Approved", short: "Approved", color: "green" },
+      { id: "dropped", label: "Dropped", short: "Dropped", color: "red" }
+    ];
+
+    const templates = [
+      {
+        id: "first",
+        title: "First outreach",
+        use: "Facebook lead to SMS",
+        body: "Hi {first}, this is {owner} with Feast. We are onboarding Buffalo chefs for flexible contract cooking work, around $40/hour, supporting clients recovering from health conditions. No culinary degree is required. Would you be open to a quick 10-minute call this week?"
+      },
+      {
+        id: "reminder",
+        title: "Call reminder",
+        use: "24h or 1h before call",
+        body: "Hi {first}, quick reminder for our Feast chef call at {time}. If Google Meet is tricky, no stress. Reply CALL and I can phone you directly."
+      },
+      {
+        id: "fallback",
+        title: "Meet fallback",
+        use: "When Meet fails",
+        body: "No worries if Google Meet is not working. I can call your phone directly at {phone}. Are you still free now for the Feast chef intro?"
+      },
+      {
+        id: "post_yes",
+        title: "After a good screen",
+        use: "Send app details",
+        body: "Thanks again, {first}. Next step is to create your Feast chef profile in the app/website, then complete ID/background check, bank info for direct deposit, and the chef agreement. I will follow up personally if anything gets stuck."
+      },
+      {
+        id: "individual",
+        title: "Individual follow-up",
+        use: "Personal keep-warm",
+        body: "Hi {first}, I was thinking about what you shared on the call, especially your cooking style: {style}. That sounds like a strong fit for the Buffalo pilot. I will keep you posted on the next step."
+      },
+      {
+        id: "taste",
+        title: "Taste test invite",
+        use: "After profile review",
+        body: "Hi {first}, your Feast profile looks good. The next step is a short taste test / cooking review. Are you available this week for a slot? We are especially looking for comfort with high-protein, nutrient-dense meals and dietary restrictions."
+      }
+    ];
+
+    const initialChefs = [
+      {
+        id: "chef-tasha",
+        name: "Tasha Williams",
+        source: "Referral",
+        phone: "(716) 555-0172",
+        owner: "Vani",
+        stage: "approved",
+        last: "Today 10:14 AM",
+        next: "Send July keep-warm note",
+        tech: "Medium",
+        callMode: "Phone or Meet",
+        scheduled: "Jun 20, 2:00 PM",
+        style: "Southern comfort with high-protein postpartum meals",
+        scores: { exp: 3, health: 3, style: 3, transport: 3, flex: 3, motiv: 3, taste: 3 },
+        checks: { profile: true, background: true, bank: true, agreement: true },
+        notes: "Strong with low-sodium swaps and family-style dishes.",
+        timeline: ["Approved after taste test", "Agreement signed", "Bank info complete", "Profile reviewed"]
+      },
+      {
+        id: "chef-maya",
+        name: "Maya Johnson",
+        source: "Facebook",
+        phone: "(716) 555-0145",
+        owner: "Jeff",
+        stage: "taste",
+        last: "Yesterday 4:45 PM",
+        next: "Confirm taste test slot",
+        tech: "High",
+        callMode: "Google Meet",
+        scheduled: "Jun 19, 11:30 AM",
+        style: "Caribbean bowls, stews, and anti-inflammatory sides",
+        scores: { exp: 2, health: 3, style: 3, transport: 3, flex: 2, motiv: 3, taste: null },
+        checks: { profile: true, background: true, bank: true, agreement: false },
+        notes: "Good cultural relevance; confirm availability on short notice.",
+        timeline: ["Taste test invited", "Profile approved", "Background check complete", "Intro call completed"]
+      },
+      {
+        id: "chef-rosa",
+        name: "Rosa Martinez",
+        source: "Community org",
+        phone: "(716) 555-0199",
+        owner: "Vani",
+        stage: "scheduled",
+        last: "Today 8:50 AM",
+        next: "Call if Meet link fails",
+        tech: "Low",
+        callMode: "Phone preferred",
+        scheduled: "Today 3:15 PM",
+        style: "Puerto Rican home cooking, soups, stews, rice dishes",
+        scores: { exp: 2, health: 1, style: 3, transport: 3, flex: 2, motiv: 2, taste: null },
+        checks: { profile: false, background: false, bank: false, agreement: false },
+        notes: "Needs patient explanation of app steps. Do not rely on Meet only.",
+        timeline: ["Reminder SMS queued", "Call scheduled after Facebook reply", "First SMS sent"]
+      },
+      {
+        id: "chef-leon",
+        name: "Leon Booker",
+        source: "Facebook",
+        phone: "(716) 555-0131",
+        owner: "CJ",
+        stage: "screened",
+        last: "Yesterday 1:20 PM",
+        next: "Send Feast app setup details",
+        tech: "Low",
+        callMode: "Phone preferred",
+        scheduled: "Completed",
+        style: "Meal prep, grilled proteins, diabetic-friendly interest",
+        scores: { exp: 2, health: 2, style: 2, transport: 3, flex: 2, motiv: 3, taste: null },
+        checks: { profile: false, background: false, bank: false, agreement: false },
+        notes: "Strong motivation; asked about insurance and direct deposit.",
+        timeline: ["Phone screen completed", "Meet failed; switched to phone", "Reminder SMS sent"]
+      },
+      {
+        id: "chef-priya",
+        name: "Priya Shah",
+        source: "Culinary school",
+        phone: "(716) 555-0188",
+        owner: "Ryan",
+        stage: "onboarding",
+        last: "Today 11:05 AM",
+        next: "Check background upload",
+        tech: "High",
+        callMode: "Google Meet",
+        scheduled: "Completed",
+        style: "Vegetarian, lentils, pregnancy-safe low-mercury planning",
+        scores: { exp: 2, health: 3, style: 3, transport: 2, flex: 3, motiv: 2, taste: null },
+        checks: { profile: true, background: false, bank: false, agreement: false },
+        notes: "Excellent dietary thinking; verify car access for in-home visits.",
+        timeline: ["Profile created", "App instructions sent", "Intro screen completed"]
+      },
+      {
+        id: "chef-camille",
+        name: "Camille Grant",
+        source: "Gig platform",
+        phone: "(716) 555-0126",
+        owner: "Vani",
+        stage: "profile",
+        last: "Jun 17, 5:00 PM",
+        next: "Review menu examples",
+        tech: "Medium",
+        callMode: "Phone or Meet",
+        scheduled: "Completed",
+        style: "Batch cooking, soft foods, nutrient-dense soups",
+        scores: { exp: 3, health: 2, style: 2, transport: 3, flex: 2, motiv: 2, taste: null },
+        checks: { profile: true, background: true, bank: true, agreement: false },
+        notes: "Profile is complete; menu needs more Feast Health specificity.",
+        timeline: ["Profile submitted", "Bank info complete", "Background check clear"]
+      },
+      {
+        id: "chef-aisha",
+        name: "Aisha Bello",
+        source: "Facebook",
+        phone: "(716) 555-0164",
+        owner: "Jeff",
+        stage: "outreach",
+        last: "Jun 17, 9:30 AM",
+        next: "Follow up on first SMS",
+        tech: "Unknown",
+        callMode: "Unknown",
+        scheduled: "Not scheduled",
+        style: "Unknown",
+        scores: { exp: null, health: null, style: null, transport: null, flex: null, motiv: null, taste: null },
+        checks: { profile: false, background: false, bank: false, agreement: false },
+        notes: "Responded to Facebook post but has not confirmed interest.",
+        timeline: ["First SMS sent", "Facebook lead imported"]
+      },
+      {
+        id: "chef-derek",
+        name: "Derek Miles",
+        source: "Facebook",
+        phone: "(716) 555-0110",
+        owner: "CJ",
+        stage: "dropped",
+        last: "Jun 16, 2:15 PM",
+        next: "No action",
+        tech: "Medium",
+        callMode: "Phone",
+        scheduled: "Completed",
+        style: "Restaurant line cook",
+        scores: { exp: 2, health: 1, style: 1, transport: 0, flex: 2, motiv: 2, taste: null },
+        checks: { profile: false, background: false, bank: false, agreement: false },
+        notes: "Dropped because no reliable transportation for in-home visits.",
+        timeline: ["Dropped: no transportation", "Phone screen completed", "First SMS sent"]
+      }
+    ];
+
+    const flowSteps = [
+      {
+        title: "Outreach",
+        rules: ["Import Facebook/referral lead", "Send first SMS from template", "Owner assigned before contact"]
+      },
+      {
+        title: "Schedule",
+        rules: ["Offer Meet link plus phone backup", "Reminder 24h before and 1h before", "Low-tech chefs default to phone"]
+      },
+      {
+        title: "Screen",
+        rules: ["Ask experience, cuisine, transport, availability, motivation", "Score hard gates immediately", "Summarize call into profile"]
+      },
+      {
+        title: "Onboard",
+        rules: ["Send Feast app/profile link", "Track ID/background, bank, agreement", "Follow up individually if stuck"]
+      },
+      {
+        title: "Approve",
+        rules: ["Profile review", "Taste test slot", "Keep-warm note until August/September launch"]
+      }
+    ];
+
+    let chefs = [];
+    let selectedId = "";
+    let activeTemplate = templates[0].id;
+    let copilotDraft = "";
+
+    const $ = (id) => document.getElementById(id);
+    const sourceOptions = ["Facebook", "Referral", "Culinary school", "Community org", "Gig platform", "Other"];
+    const ownerOptions = ["Vani", "Jeff", "CJ", "Ryan"];
+    const techOptions = ["Unknown", "Low", "Medium", "High"];
+    const callModeOptions = ["Unknown", "Phone preferred", "Google Meet", "Phone or Meet"];
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function optionList(options, selected) {
+      const values = options.includes(selected) ? options : [selected, ...options].filter(Boolean);
+      return values.map((option) => `<option value="${esc(option)}" ${option === selected ? "selected" : ""}>${esc(option)}</option>`).join("");
+    }
+
+    function scoreOptionList(value) {
+      const selected = value === null || value === undefined ? "" : String(value);
+      return `
+        <option value="" ${selected === "" ? "selected" : ""}>Open</option>
+        <option value="0" ${selected === "0" ? "selected" : ""}>0 - hard concern</option>
+        <option value="1" ${selected === "1" ? "selected" : ""}>1 - weak</option>
+        <option value="2" ${selected === "2" ? "selected" : ""}>2 - solid</option>
+        <option value="3" ${selected === "3" ? "selected" : ""}>3 - strong</option>
+      `;
+    }
+
+    function readScore(id) {
+      const value = $(id).value;
+      return value === "" ? null : Number(value);
+    }
+
+    function cloneInitial() {
+      return JSON.parse(JSON.stringify(initialChefs));
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem("feast-chef-recruiting-state-v1");
+      if (saved) {
+        try {
+          chefs = JSON.parse(saved);
+        } catch {
+          chefs = cloneInitial();
+        }
+      } else {
+        chefs = cloneInitial();
+      }
+      selectedId = chefs[0]?.id || "";
+    }
+
+    function saveState() {
+      localStorage.setItem("feast-chef-recruiting-state-v1", JSON.stringify(chefs));
+    }
+
+    function selectedChef() {
+      return chefs.find((chef) => chef.id === selectedId) || chefs[0];
+    }
+
+    function stageById(id) {
+      return stages.find((stage) => stage.id === id) || stages[0];
+    }
+
+    function firstName(chef) {
+      return chef.name.split(" ")[0] || chef.name;
+    }
+
+    function initials(name) {
+      return name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+    }
+
+    function scoreValue(value) {
+      return value === null || value === undefined || value === "" ? null : Number(value);
+    }
+
+    function screeningScore(chef) {
+      const s = chef.scores;
+      const values = [s.exp, s.health, s.style, s.transport, s.flex, s.motiv].map(scoreValue);
+      if (values.some((value) => value === null)) return null;
+      return s.exp + (s.health * 2) + s.style + (s.transport * 2) + (s.flex * 2) + s.motiv;
+    }
+
+    function recommendation(chef) {
+      const score = screeningScore(chef);
+      if (scoreValue(chef.scores.transport) === 0) return { label: "Pass: no transport", color: "red" };
+      if (scoreValue(chef.scores.flex) === 0) return { label: "Hold: fixed hours", color: "amber" };
+      if (chef.stage === "dropped") return { label: "Dropped", color: "red" };
+      if (score === null) return { label: "Needs screen", color: "blue" };
+      if (chef.stage === "taste" && scoreValue(chef.scores.taste) === 0) return { label: "Pass: taste gate", color: "red" };
+      if (score >= 15) return { label: "Strong fit", color: "green" };
+      if (score >= 11) return { label: "Maybe", color: "amber" };
+      return { label: "Review", color: "coral" };
+    }
+
+    function stageIndex(id) {
+      const idx = stageOrder.indexOf(id);
+      return idx < 0 ? stageOrder.length : idx;
+    }
+
+    function progressPercent() {
+      const approved = chefs.filter((chef) => chef.stage === "approved").length;
+      return Math.min(100, Math.round((approved / 50) * 100));
+    }
+
+    function techRiskCount() {
+      return chefs.filter((chef) => ["Low", "Unknown"].includes(chef.tech) && ["scheduled", "screened", "onboarding"].includes(chef.stage)).length;
+    }
+
+    function activeCount() {
+      return chefs.filter((chef) => chef.stage !== "dropped").length;
+    }
+
+    function nextQueueChef() {
+      return [...chefs]
+        .filter((chef) => chef.stage !== "approved" && chef.stage !== "dropped")
+        .sort((a, b) => {
+          const aRisk = ["Low", "Unknown"].includes(a.tech) ? -1 : 0;
+          const bRisk = ["Low", "Unknown"].includes(b.tech) ? -1 : 0;
+          return aRisk - bRisk || stageIndex(b.stage) - stageIndex(a.stage);
+        })[0];
+    }
+
+    function renderMetrics() {
+      const approved = chefs.filter((chef) => chef.stage === "approved").length;
+      const scheduled = chefs.filter((chef) => chef.stage === "scheduled").length;
+      const fallback = techRiskCount();
+      const onboarding = chefs.filter((chef) => ["onboarding", "profile", "taste"].includes(chef.stage)).length;
+      const metrics = [
+        { label: "Target progress", value: `${approved}/50`, detail: `${progressPercent()}% approved`, meter: progressPercent(), tone: "teal" },
+        { label: "Active candidates", value: activeCount(), detail: `${chefs.length} total records`, meter: Math.min(100, activeCount() * 3), tone: "blue" },
+        { label: "Phone fallback queue", value: fallback, detail: `${scheduled} call scheduled now`, meter: Math.min(100, fallback * 22), tone: "amber" },
+        { label: "In onboarding", value: onboarding, detail: "Profile, checks, taste test", meter: Math.min(100, onboarding * 18), tone: "green" }
+      ];
+
+      $("metricGrid").innerHTML = metrics.map((metric) => `
+        <article class="metric">
+          <div>
+            <span>${metric.label}</span>
+            <strong>${metric.value}</strong>
+            <p class="small muted">${metric.detail}</p>
+          </div>
+          <div class="meter"><i style="width:${metric.meter}%; background: var(--${metric.tone});"></i></div>
+        </article>
+      `).join("");
+    }
+
+    function renderQueue() {
+      const queue = [...chefs]
+        .filter((chef) => chef.stage !== "approved" && chef.stage !== "dropped")
+        .sort((a, b) => {
+          const aRisk = ["Low", "Unknown"].includes(a.tech) ? -1 : 0;
+          const bRisk = ["Low", "Unknown"].includes(b.tech) ? -1 : 0;
+          return aRisk - bRisk || stageIndex(b.stage) - stageIndex(a.stage);
+        })
+        .slice(0, 7);
+
+      $("todayQueue").innerHTML = queue.length ? queue.map((chef) => {
+        const rec = recommendation(chef);
+        return `
+          <button class="queue-item" data-select="${chef.id}">
+            <div class="row">
+              <span class="name">${chef.name}</span>
+              <span class="tag ${stageById(chef.stage).color}">${stageById(chef.stage).short}</span>
+            </div>
+            <div class="small muted">${chef.next}</div>
+            <div class="tag-row">
+              <span class="tag ${rec.color}">${rec.label}</span>
+              <span class="tag ${chef.tech === "Low" ? "amber" : chef.tech === "Unknown" ? "blue" : "green"}">${chef.tech} tech</span>
+            </div>
+          </button>
+        `;
+      }).join("") : `<div class="empty">No open actions.</div>`;
+
+      document.querySelectorAll("[data-select]").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedId = button.dataset.select;
+          renderAll();
+        });
+      });
+    }
+
+    function renderBoard() {
+      const boardStages = stages.filter((stage) => stage.id !== "dropped");
+      $("board").innerHTML = boardStages.map((stage) => {
+        const stageChefs = chefs.filter((chef) => chef.stage === stage.id);
+        return `
+          <div class="stage-column">
+            <div class="stage-head">
+              <div class="stage-title">${stage.label}</div>
+              <div class="count-pill">${stageChefs.length}</div>
+            </div>
+            <div class="card-stack">
+              ${stageChefs.length ? stageChefs.map((chef) => {
+                const rec = recommendation(chef);
+                return `
+                  <button class="candidate-card ${chef.id === selectedId ? "selected" : ""}" data-select="${chef.id}">
+                    <div class="card-top">
+                      <div class="card-title">
+                        <span class="name">${chef.name}</span>
+                        <span class="small muted">${chef.owner} owns this</span>
+                      </div>
+                      <span class="status-badge ${rec.color}">${rec.label}</span>
+                    </div>
+                    <div class="card-action">
+                      <span>Next action</span>
+                      ${chef.next}
+                    </div>
+                    <div class="card-meta">
+                      <div class="meta-line"><span>Source</span><strong>${chef.source}</strong></div>
+                      <div class="meta-line"><span>Contact</span><strong>${chef.callMode}</strong></div>
+                    </div>
+                  </button>
+                `;
+              }).join("") : `<div class="empty">No chefs here.</div>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-select]").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedId = button.dataset.select;
+          renderAll();
+        });
+      });
+    }
+
+    function renderChefDetail() {
+      const chef = selectedChef();
+      if (!chef) {
+        $("chefDetail").innerHTML = `<div class="empty">Add a lead to start.</div>`;
+        return;
+      }
+      const rec = recommendation(chef);
+      const currentIndex = stageOrder.indexOf(chef.stage);
+      const nextStage = stageOrder[currentIndex + 1] || "approved";
+      const score = screeningScore(chef);
+      const checklist = [
+        ["profile", "Feast profile"],
+        ["background", "ID/background"],
+        ["bank", "Bank info"],
+        ["agreement", "Agreement"]
+      ];
+
+      $("chefDetail").innerHTML = `
+        <div class="profile-head">
+          <div class="profile-main">
+            <div class="avatar">${initials(chef.name)}</div>
+            <div style="min-width:0">
+              <h2 style="font-size:18px; line-height:1.2;">${chef.name}</h2>
+              <p class="small muted">${chef.phone} · ${chef.source} · Owner: ${chef.owner}</p>
+              <div class="tag-row" style="margin-top:8px">
+                <span class="tag ${stageById(chef.stage).color}">${stageById(chef.stage).short}</span>
+                <span class="tag ${rec.color}">${rec.label}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-strip">
+          <button class="btn" id="callChef">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1L8 9.5a16 16 0 0 0 6.5 6.5l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6A2 2 0 0 1 22 16.9Z"/></svg>
+            Call
+          </button>
+          <button class="btn" id="meetReminder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+            Reminder
+          </button>
+          <button class="btn primary" id="advanceStage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            Advance
+          </button>
+        </div>
+
+        <div class="mini-section">
+          <div class="mini-title">Next Best Action</div>
+          <p style="font-size:14px; line-height:1.45;">${chef.next}</p>
+          <div class="tag-row" style="margin-top:8px">
+            <span class="tag ${chef.tech === "Low" ? "amber" : chef.tech === "Unknown" ? "blue" : "green"}">${chef.tech} tech</span>
+            <span class="tag">${chef.callMode}</span>
+            <span class="tag">${chef.scheduled}</span>
+          </div>
+        </div>
+
+        <div class="mini-section">
+          <div class="mini-title">Editable Fields</div>
+          <form class="edit-form" id="editChefForm">
+            <div class="edit-hint">Edit this panel after every outreach or call. The board and table update from these saved fields.</div>
+            <div class="edit-grid">
+              <label>Name
+                <input class="input" id="editName" value="${esc(chef.name)}" required>
+              </label>
+              <label>Phone for SMS/calls
+                <input class="input" id="editPhone" value="${esc(chef.phone)}" required>
+              </label>
+              <label>Stage
+                <select class="select" id="editStage">
+                  ${stages.map((stage) => `<option value="${stage.id}" ${stage.id === chef.stage ? "selected" : ""}>${stage.label}</option>`).join("")}
+                </select>
+              </label>
+              <label>Owner
+                <select class="select" id="editOwner">${optionList(ownerOptions, chef.owner)}</select>
+              </label>
+              <label>Source
+                <select class="select" id="editSource">${optionList(sourceOptions, chef.source)}</select>
+              </label>
+              <label>Tech comfort
+                <select class="select" id="editTech">${optionList(techOptions, chef.tech)}</select>
+              </label>
+              <label>Call mode
+                <select class="select" id="editCallMode">${optionList(callModeOptions, chef.callMode)}</select>
+              </label>
+              <label>Scheduled time
+                <input class="input" id="editScheduled" value="${esc(chef.scheduled)}" placeholder="Today 3:15 PM or Not scheduled">
+              </label>
+            </div>
+            <div class="edit-grid full">
+              <label>Next action
+                <input class="input" id="editNext" value="${esc(chef.next)}" placeholder="Example: Send first SMS">
+              </label>
+              <label>Cooking style / useful context
+                <textarea class="textarea" id="editStyle" placeholder="Cuisine, dietary comfort, signature dish">${esc(chef.style)}</textarea>
+              </label>
+              <label>Notes
+                <textarea class="textarea" id="editNotes" placeholder="What happened on the call? What do we need to remember?">${esc(chef.notes)}</textarea>
+              </label>
+              <label>Custom fields
+                <textarea class="textarea" id="editCustom" placeholder="Add anything Feast wants to track, one per line: Referral bonus, Zip code, Availability window, etc.">${esc(chef.customFields || "")}</textarea>
+              </label>
+            </div>
+            <div class="score-edit-grid">
+              <label>Experience
+                <select class="select" id="scoreExp">${scoreOptionList(chef.scores.exp)}</select>
+              </label>
+              <label>Health/diet
+                <select class="select" id="scoreHealth">${scoreOptionList(chef.scores.health)}</select>
+              </label>
+              <label>Style/menu
+                <select class="select" id="scoreStyle">${scoreOptionList(chef.scores.style)}</select>
+              </label>
+              <label>Transport
+                <select class="select" id="scoreTransport">${scoreOptionList(chef.scores.transport)}</select>
+              </label>
+              <label>Flexibility
+                <select class="select" id="scoreFlex">${scoreOptionList(chef.scores.flex)}</select>
+              </label>
+              <label>Motivation
+                <select class="select" id="scoreMotiv">${scoreOptionList(chef.scores.motiv)}</select>
+              </label>
+              <label>Taste test
+                <select class="select" id="scoreTaste">${scoreOptionList(chef.scores.taste)}</select>
+              </label>
+            </div>
+            <button class="btn primary" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+              Save profile
+            </button>
+          </form>
+        </div>
+
+        <div class="mini-section">
+          <div class="mini-title">Onboarding Checklist</div>
+          <div class="checklist">
+            ${checklist.map(([key, label]) => `
+              <div class="check-row">
+                <span class="box ${chef.checks[key] ? "done" : ""}">${chef.checks[key] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6 9 17l-5-5"/></svg>' : ""}</span>
+                <span>${label}</span>
+                <button class="btn icon-only" data-toggle-check="${key}" title="Toggle ${label}" aria-label="Toggle ${label}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="mini-section">
+          <div class="mini-title">Vetting Snapshot</div>
+          ${scoreRows(chef)}
+          <p class="small muted" style="margin-top:8px;">Screening score: ${score === null ? "Incomplete" : `${score}/18`}</p>
+        </div>
+
+        <div class="mini-section">
+          <div class="mini-title">Notes</div>
+          <p style="font-size:13px; line-height:1.45;">${chef.notes}</p>
+        </div>
+
+        <div class="mini-section">
+          <div class="mini-title">Timeline</div>
+          <div class="timeline">
+            ${chef.timeline.map((item) => `
+              <div class="timeline-item"><span class="dot"></span><span>${item}</span></div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      $("editChefForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        saveSelectedChefFromForm();
+      });
+      $("callChef").addEventListener("click", () => logTouch(chef.id, `Called ${firstName(chef)} by phone`));
+      $("meetReminder").addEventListener("click", () => {
+        setComposer(templateBody("reminder", chef));
+        logTouch(chef.id, `Prepared reminder for ${firstName(chef)}`);
+        switchView("messages");
+      });
+      $("advanceStage").addEventListener("click", () => {
+        if (chef.stage === "dropped" || chef.stage === "approved") {
+          toast(`${chef.name} is already ${stageById(chef.stage).short.toLowerCase()}.`);
+          return;
+        }
+        chef.stage = nextStage;
+        chef.last = "Just now";
+        chef.timeline.unshift(`Advanced to ${stageById(nextStage).short}`);
+        chef.next = defaultNextAction(chef);
+        saveState();
+        renderAll();
+        toast(`${chef.name} moved to ${stageById(nextStage).short}.`);
+      });
+      document.querySelectorAll("[data-toggle-check]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const key = button.dataset.toggleCheck;
+          chef.checks[key] = !chef.checks[key];
+          chef.last = "Just now";
+          chef.timeline.unshift(`${button.getAttribute("aria-label").replace("Toggle ", "")}: ${chef.checks[key] ? "complete" : "open"}`);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function scoreRows(chef) {
+      const rows = [
+        ["Experience", chef.scores.exp],
+        ["Health/diet", chef.scores.health],
+        ["Style/menu", chef.scores.style],
+        ["Transport", chef.scores.transport],
+        ["Flexibility", chef.scores.flex],
+        ["Motivation", chef.scores.motiv],
+        ["Taste", chef.scores.taste]
+      ];
+      return `<div class="score-grid">
+        ${rows.map(([label, value]) => {
+          const display = value === null || value === undefined ? "Open" : `${value}/3`;
+          const width = value === null || value === undefined ? 0 : Math.round((value / 3) * 100);
+          const color = value === 0 ? "var(--red)" : value === 1 ? "var(--amber)" : "var(--teal)";
+          return `
+            <div class="score-row">
+              <div>
+                <div class="row"><span>${label}</span><span class="muted">${display}</span></div>
+                <div class="score-bar"><i style="width:${width}%; background:${color};"></i></div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>`;
+    }
+
+    function saveSelectedChefFromForm() {
+      const chef = selectedChef();
+      if (!chef) return;
+      chef.name = $("editName").value.trim() || chef.name;
+      chef.phone = $("editPhone").value.trim() || chef.phone;
+      chef.stage = $("editStage").value;
+      chef.owner = $("editOwner").value;
+      chef.source = $("editSource").value;
+      chef.tech = $("editTech").value;
+      chef.callMode = $("editCallMode").value;
+      chef.scheduled = $("editScheduled").value.trim() || "Not scheduled";
+      chef.next = $("editNext").value.trim() || defaultNextAction(chef);
+      chef.style = $("editStyle").value.trim() || "Unknown";
+      chef.notes = $("editNotes").value.trim();
+      chef.customFields = $("editCustom").value.trim();
+      chef.scores = {
+        exp: readScore("scoreExp"),
+        health: readScore("scoreHealth"),
+        style: readScore("scoreStyle"),
+        transport: readScore("scoreTransport"),
+        flex: readScore("scoreFlex"),
+        motiv: readScore("scoreMotiv"),
+        taste: readScore("scoreTaste")
+      };
+      chef.last = "Just now";
+      chef.timeline.unshift("Profile fields updated");
+      selectedId = chef.id;
+      saveState();
+      renderAll();
+      toast(`${chef.name} saved.`);
+    }
+
+    function defaultNextAction(chef) {
+      const map = {
+        sourced: "Send first SMS",
+        outreach: "Follow up on first SMS",
+        scheduled: chef.tech === "Low" ? "Call if Meet link fails" : "Send Meet reminder",
+        screened: "Send Feast app setup details",
+        onboarding: "Check app/profile progress",
+        profile: "Review menu examples",
+        taste: "Confirm taste test slot",
+        approved: "Send keep-warm note",
+        dropped: "No action"
+      };
+      return map[chef.stage] || "Review";
+    }
+
+    function renderPipeline() {
+      const search = ($("searchInput")?.value || "").toLowerCase();
+      const stageFilter = $("stageFilter")?.value || "all";
+      const ownerFilter = $("ownerFilter")?.value || "all";
+      const filtered = chefs.filter((chef) => {
+        const haystack = [chef.name, chef.phone, chef.source, chef.owner, chef.notes, chef.next].join(" ").toLowerCase();
+        return haystack.includes(search)
+          && (stageFilter === "all" || chef.stage === stageFilter)
+          && (ownerFilter === "all" || chef.owner === ownerFilter);
+      });
+
+      $("pipelineBody").innerHTML = filtered.map((chef) => {
+        const rec = recommendation(chef);
+        const score = screeningScore(chef);
+        return `
+          <tr data-row-select="${chef.id}">
+            <td><strong>${chef.name}</strong><div class="small muted">${chef.style}</div></td>
+            <td><span class="tag ${stageById(chef.stage).color}">${stageById(chef.stage).short}</span></td>
+            <td>${chef.source}</td>
+            <td>${chef.owner}</td>
+            <td>${chef.phone}</td>
+            <td>${chef.tech}</td>
+            <td>${score === null ? "Open" : `${score}/18`}</td>
+            <td><span class="tag ${rec.color}">${rec.label}</span></td>
+            <td>${chef.next}</td>
+            <td>${chef.last}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-row-select]").forEach((row) => {
+        row.addEventListener("click", () => {
+          selectedId = row.dataset.rowSelect;
+          switchView("command");
+        });
+      });
+    }
+
+    function renderFilters() {
+      $("stageFilter").innerHTML = `<option value="all">All stages</option>` + stages.map((stage) => `<option value="${stage.id}">${stage.label}</option>`).join("");
+      const owners = [...new Set(chefs.map((chef) => chef.owner))];
+      $("ownerFilter").innerHTML = `<option value="all">All owners</option>` + owners.map((owner) => `<option>${owner}</option>`).join("");
+      $("messageChefSelect").innerHTML = chefs.map((chef) => `<option value="${chef.id}" ${chef.id === selectedId ? "selected" : ""}>${chef.name}</option>`).join("");
+    }
+
+    function renderTemplates() {
+      $("templateList").innerHTML = templates.map((template) => `
+        <button class="template-btn ${template.id === activeTemplate ? "active" : ""}" data-template="${template.id}">
+          <strong>${template.title}</strong>
+          <span class="small muted">${template.use}</span>
+        </button>
+      `).join("");
+
+      document.querySelectorAll("[data-template]").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeTemplate = button.dataset.template;
+          const chef = chefs.find((item) => item.id === $("messageChefSelect").value) || selectedChef();
+          setComposer(templateBody(activeTemplate, chef));
+          renderTemplates();
+        });
+      });
+    }
+
+    function templateBody(templateId, chef) {
+      const template = templates.find((item) => item.id === templateId) || templates[0];
+      return template.body
+        .replaceAll("{first}", firstName(chef))
+        .replaceAll("{owner}", chef.owner)
+        .replaceAll("{phone}", chef.phone)
+        .replaceAll("{time}", chef.scheduled || "our scheduled time")
+        .replaceAll("{style}", chef.style || "your cooking style");
+    }
+
+    function setComposer(text) {
+      $("composer").value = text;
+    }
+
+    function renderFlow() {
+      $("flowGrid").innerHTML = flowSteps.map((step, index) => `
+        <article class="flow-step">
+          <div class="flow-num">${index + 1}</div>
+          <h3 style="font-size:16px;">${step.title}</h3>
+          <div class="rule-list">
+            ${step.rules.map((rule) => `<div>${rule}</div>`).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderScorecard() {
+      const chef = selectedChef();
+      if (!chef) return;
+      const rec = recommendation(chef);
+      $("scorecardKicker").textContent = `${chef.name} · ${rec.label}`;
+      $("scorecardDetail").innerHTML = `
+        <div class="profile-main">
+          <div class="avatar">${initials(chef.name)}</div>
+          <div>
+            <h2 style="font-size:18px;">${chef.name}</h2>
+            <p class="small muted">${chef.style}</p>
+            <div class="tag-row" style="margin-top:8px">
+              <span class="tag ${rec.color}">${rec.label}</span>
+              <span class="tag ${stageById(chef.stage).color}">${stageById(chef.stage).short}</span>
+            </div>
+          </div>
+        </div>
+        <div class="mini-section">
+          ${scoreRows(chef)}
+        </div>
+        <div class="mini-section">
+          <div class="mini-title">Call Questions</div>
+          <div class="rule-list">
+            <div>How long have you been cooking, and where have you cooked before?</div>
+            <div>What dish would you be proud to put on your Feast menu?</div>
+            <div>Have you cooked for dietary restrictions or health needs before?</div>
+            <div>Can you reliably get to client homes in Buffalo?</div>
+            <div>Are you open to flexible/on-call work, or do you need guaranteed fixed hours?</div>
+            <div>Why are you interested in this pilot?</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function logTouch(chefId, text) {
+      const chef = chefs.find((item) => item.id === chefId);
+      if (!chef) return;
+      chef.last = "Just now";
+      chef.timeline.unshift(text);
+      saveState();
+      renderAll();
+      toast(text);
+    }
+
+    function askCopilot(question, chef) {
+      const q = question.toLowerCase();
+      if (!q.trim()) {
+        return "Ask a specific chef question first. Example: pay, schedule, background check, Google Meet trouble, transportation, insurance, or dietary restrictions.";
+      }
+      if (q.includes("pay") || q.includes("hour") || q.includes("money")) {
+        return `Draft: Hi ${firstName(chef)}, for the Buffalo pilot the current call notes describe flexible contract work around $40/hour. Feast handles logistics, scheduling, and payment flow, and chefs are paid through direct deposit after onboarding is complete.`;
+      }
+      if (q.includes("degree") || q.includes("culinary")) {
+        return `Draft: Hi ${firstName(chef)}, a culinary degree is not required. We do want to understand your cooking experience, your style, and whether you are comfortable following menu templates for clients with health or dietary needs.`;
+      }
+      if (q.includes("meet") || q.includes("zoom") || q.includes("tech") || q.includes("link")) {
+        return `Draft: No worries if Google Meet is difficult. We can do the intro by regular phone call at ${chef.phone}. The important thing is that we talk through your experience, transportation, availability, and next onboarding steps.`;
+      }
+      if (q.includes("background") || q.includes("id")) {
+        return `Draft: The background/ID step is part of onboarding because chefs may be cooking in client homes. Feast will walk you through what to upload in the app or website.`;
+      }
+      if (q.includes("insurance") || q.includes("liable") || q.includes("liability")) {
+        return `Draft: Based on the current onboarding notes, Feast carries insurance and uses a chef agreement to protect both sides. The team can explain the exact details before you sign anything.`;
+      }
+      if (q.includes("transport") || q.includes("car") || q.includes("drive")) {
+        return `Draft: Reliable transportation is important for the Buffalo pilot because chefs may need to get to client homes. If transportation is uncertain, we should talk through what is realistic before moving forward.`;
+      }
+      if (q.includes("schedule") || q.includes("fixed") || q.includes("flex")) {
+        return `Draft: The pilot is flexible contract work and may not start active cooking until August or September. Right now Feast is lining up chefs, so the team is looking for people open to flexible scheduling rather than only guaranteed fixed hours.`;
+      }
+      if (q.includes("diet") || q.includes("postpartum") || q.includes("health") || q.includes("restriction")) {
+        return `Draft: The initial Buffalo work is expected to include health-focused meals, especially pre/post-partum support and other dietary needs. Feast provides menu templates and planning support, so you do not have to invent everything yourself.`;
+      }
+      if (q.includes("app") || q.includes("profile") || q.includes("login")) {
+        return `Draft: After the intro call, the next step is creating your Feast chef profile in the app or website. If anything is confusing, reply here and I can walk you through it by phone.`;
+      }
+      return `Draft: Hi ${firstName(chef)}, thanks for asking. Let me answer plainly: the Buffalo pilot is flexible contract cooking work where Feast handles the logistics, menu support, scheduling, and onboarding. The next best step is a quick phone call so we can confirm experience, transportation, availability, and whether this is a good fit.`;
+    }
+
+    function toast(message) {
+      const node = $("toast");
+      node.textContent = message;
+      node.classList.add("show");
+      window.clearTimeout(window.toastTimer);
+      window.toastTimer = window.setTimeout(() => node.classList.remove("show"), 2600);
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === viewId));
+      document.querySelectorAll(".nav-button").forEach((button) => button.classList.toggle("active", button.dataset.view === viewId));
+      renderAll();
+    }
+
+    function renderAll() {
+      renderMetrics();
+      renderQueue();
+      renderBoard();
+      renderFilters();
+      renderPipeline();
+      renderTemplates();
+      renderFlow();
+      renderChefDetail();
+      renderScorecard();
+      const chef = selectedChef();
+      if (chef && !$("composer").value) setComposer(templateBody(activeTemplate, chef));
+    }
+
+    function exportCsv() {
+      const headers = ["Name", "Stage", "Source", "Owner", "Phone", "Tech", "Call mode", "Score", "Recommendation", "Next action", "Last touch", "Notes", "Custom fields"];
+      const rows = chefs.map((chef) => {
+        const rec = recommendation(chef).label;
+        const score = screeningScore(chef);
+        return [chef.name, stageById(chef.stage).short, chef.source, chef.owner, chef.phone, chef.tech, chef.callMode, score ?? "", rec, chef.next, chef.last, chef.notes, chef.customFields || ""];
+      });
+      const csv = [headers, ...rows].map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "feast-chef-recruiting-pipeline.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast("CSV exported.");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.addEventListener("click", () => switchView(button.dataset.view));
+      });
+
+      $("resetDemo").addEventListener("click", () => {
+        chefs = cloneInitial();
+        selectedId = chefs[0].id;
+        $("composer").value = "";
+        saveState();
+        renderAll();
+        toast("Demo data reset.");
+      });
+
+      $("exportCsv").addEventListener("click", exportCsv);
+
+      $("jumpToNext").addEventListener("click", () => {
+        const chef = nextQueueChef();
+        if (!chef) {
+          toast("No open chefs in the queue.");
+          return;
+        }
+        selectedId = chef.id;
+        renderAll();
+        toast(`Next up: ${chef.name}.`);
+      });
+
+      $("quickAddFocus").addEventListener("click", () => {
+        switchView("pipeline");
+        $("leadName").focus();
+      });
+
+      $("leadForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = $("leadName").value.trim();
+        const phone = $("leadPhone").value.trim();
+        if (!name || !phone) return;
+        const chef = {
+          id: `chef-${Date.now()}`,
+          name,
+          phone,
+          source: $("leadSource").value,
+          owner: $("leadOwner").value,
+          stage: "sourced",
+          last: "Just now",
+          next: "Send first SMS",
+          tech: "Unknown",
+          callMode: "Unknown",
+          scheduled: "Not scheduled",
+          style: "Unknown",
+          scores: { exp: null, health: null, style: null, transport: null, flex: null, motiv: null, taste: null },
+          checks: { profile: false, background: false, bank: false, agreement: false },
+          notes: "New lead added from prototype.",
+          timeline: ["Lead added"]
+        };
+        chefs.unshift(chef);
+        selectedId = chef.id;
+        event.target.reset();
+        saveState();
+        renderAll();
+        toast(`${name} added to pipeline.`);
+      });
+
+      ["searchInput", "stageFilter", "ownerFilter"].forEach((id) => {
+        $(id).addEventListener("input", renderPipeline);
+        $(id).addEventListener("change", renderPipeline);
+      });
+
+      $("messageChefSelect").addEventListener("change", () => {
+        selectedId = $("messageChefSelect").value;
+        const chef = selectedChef();
+        setComposer(templateBody(activeTemplate, chef));
+        renderAll();
+      });
+
+      $("copyMessage").addEventListener("click", async () => {
+        const text = $("composer").value;
+        try {
+          await navigator.clipboard.writeText(text);
+          toast("Message copied.");
+        } catch {
+          $("composer").select();
+          toast("Message selected for copy.");
+        }
+      });
+
+      $("logMessage").addEventListener("click", () => {
+        const chef = selectedChef();
+        logTouch(chef.id, `Message logged: ${templates.find((item) => item.id === activeTemplate)?.title || "custom"}`);
+      });
+
+      $("askCopilot").addEventListener("click", () => {
+        const chef = selectedChef();
+        copilotDraft = askCopilot($("chefQuestion").value, chef);
+        $("copilotAnswer").textContent = copilotDraft;
+      });
+
+      $("useCopilot").addEventListener("click", () => {
+        if (!copilotDraft) {
+          toast("Draft an answer first.");
+          return;
+        }
+        setComposer(copilotDraft.replace(/^Draft:\s*/, ""));
+        toast("Draft moved to composer.");
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
